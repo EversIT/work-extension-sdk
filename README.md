@@ -1,0 +1,22 @@
+# work extension SDK
+
+The contract between **work** (the instance), **repositories** (where apps are listed) and **apps** (the
+extensions themselves). Status: draft, schema version 1. work implements the installer side (repositories, signatures, packages, install
+consent); the bridge host and the runtimes are not built yet.
+
+| Document                                   | What it answers                                              |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| [docs/overview.md](docs/overview.md)       | The model: apps, repositories, trust levels                  |
+| [docs/manifest.md](docs/manifest.md)       | `manifest.json`: what an app declares                        |
+| [docs/repository.md](docs/repository.md)   | `repository.json`: how a repository lists apps               |
+| [docs/packaging.md](docs/packaging.md)     | The `.workext` package and how to build one                  |
+| [docs/bridge.md](docs/bridge.md)           | How a page talks to work (protocol 1), with `bridge/bridge.js` |
+| [docs/signing.md](docs/signing.md)         | Keys, signatures, rotation, revocation                       |
+| [docs/install-flow.md](docs/install-flow.md) | What an instance checks before and after installing         |
+| `schemas/manifest.schema.json`             | JSON Schema of the manifest                                  |
+| `schemas/repository.schema.json`           | JSON Schema of the repository index                          |
+
+The schemas are the source of truth; the documents explain them. work, the official marketplace and every
+community repository validate against the same files.
+
+A working repository to copy: **work-marketplace-example**.

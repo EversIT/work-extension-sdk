@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://eversit.github.io/work-extension-sdk/schemas/manifest.schema.json",
+  "title": "work extension manifest",
+  "description": "manifest.json at the root of a .workext package. Schema version 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "version", "description", "author", "license", "compatibility", "runtime"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": {
+      "description": "Reverse-DNS identifier, unique and permanent. Lower case.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*){2,}$",
+      "maxLength": 100
+    },
+    "name": { "$ref": "#/definitions/text80" },
+    "version": { "$ref": "#/definitions/semver" },
+    "description": { "$ref": "#/definitions/localizedText" },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "email": { "type": "string", "format": "email" }
+      }
+    },
+    "license": { "description": "SPDX identifier or `LicenseRef-...`.", "type": "string", "maxLength": 60 },
+    "homepage": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "source": { "description": "Where the source code lives.", "type": "string", "format": "uri", "pattern": "^https://" },
+    "icon": { "description": "Path inside the package; PNG, JPEG or WebP (shown in the marketplace) or SVG (not shown there), at most 2 MiB.", "$ref": "#/definitions/packagePath" },
+    "credentials": {
+      "description": "Tokens work gets from a service and renews itself. A module writes the credential's key like a secret in a header of `fetch` and never sees the token. Needs a module and the scope network:egress.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label", "grant", "tokenUrl", "clientId"],
+        "properties": {
+          "key": { "description": "How a module names it. Not the key of a setting.", "type": "string", "pattern": "^[a-z][a-zA-Z0-9]{0,39}$" },
+          "label": { "$ref": "#/definitions/localizedText" },
+          "grant": { "enum": ["client_credentials", "refresh_token", "authorization_code"] },
+          "tokenUrl": { "description": "https. Its origin must be listed in `egress`.", "type": "string", "format": "uri", "pattern": "^https://" },
+          "authorizeUrl": { "description": "authorization_code only: where the browser signs in.", "type": "string", "format": "uri", "pattern": "^https://" },
+          "scopes": { "type": "array", "maxItems": 20, "items": { "type": "string", "pattern": "^[!-~]+$" } },
+          "clientId": { "description": "The key of a setting (type string) with the client id.", "type": "string" },
+          "clientSecret": { "description": "The key of a secret setting with the client secret.", "type": "string" },
+          "refreshToken": { "description": "refresh_token only: the key of a secret setting with the refresh token.", "type": "string" },
+          "clientAuth": { "description": "How the client signs in at tokenUrl: `body` (default) or `basic`.", "enum": ["body", "basic"] }
+        }
+      }
+    },
+    "listing": {
+      "description": "What the marketplace shows besides the short description. Part of the signed package.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "details": { "description": "A longer description, at most 8000 characters: paragraphs and lines that start with `- ` as a list. No markup.", "$ref": "#/definitions/localizedText" },
+        "screenshots": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "alt"],
+            "properties": {
+              "path": { "description": "A .png, .jpg or .webp file in the package, at most 2 MiB. Its content must be what its name says.", "$ref": "#/definitions/packagePath" },
+              "alt": { "description": "What the picture shows, for people who cannot see it.", "$ref": "#/definitions/localizedText" }
+            }
+          }
+        },
+        "support": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "privacy": { "type": "string", "format": "uri", "pattern": "^https://" }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": { "enum": ["time-tracking", "reporting", "automation", "integration", "import-export", "planning", "developer-tools", "other"] }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["work"],
+      "properties": {
+        "work": {
+          "description": "Semver range of work versions, comparators separated by spaces and each written without a space inside: `>=0.1.0 <0.3.0`, `^0.2.0`, `0.2.5`. All must hold. A development build of work satisfies any range.",
+          "type": "string",
+          "pattern": "^([<>]=?|=|\\^|~)?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?( ([<>]=?|=|\\^|~)?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?){0,5}$",
+          "maxLength": 60
+        }
+      }
+    },
+    "runtime": {
+      "description": "Where the app's code runs. Exactly one of `http`, `wasm`, `ui` must be present and match `type`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["ui", "http", "wasm"] },
+        "http": { "$ref": "#/definitions/httpRuntime" },
+        "wasm": { "$ref": "#/definitions/wasmRuntime" },
+        "ui": {
+          "description": "UI only: pages in the package, no server code. Data lives in the app's storage.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      },
+      "oneOf": [
+        { "properties": { "type": { "const": "ui" } }, "required": ["ui"], "not": { "anyOf": [{ "required": ["http"] }, { "required": ["wasm"] }] } },
+        { "properties": { "type": { "const": "http" } }, "required": ["http"], "not": { "anyOf": [{ "required": ["wasm"] }, { "required": ["ui"] }] } },
+        { "properties": { "type": { "const": "wasm" } }, "required": ["wasm"], "not": { "anyOf": [{ "required": ["http"] }, { "required": ["ui"] }] } }
+      ]
+    },
+    "scopes": {
+      "description": "Everything the app may do. The administrator sees this list, with the reasons, before installing. Nothing outside it is possible.",
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scope", "reason"],
+        "properties": {
+          "scope": { "$ref": "#/definitions/scope" },
+          "reason": { "$ref": "#/definitions/localizedText" }
+        }
+      }
+    },
+    "egress": {
+      "description": "Hosts the host may call for the app (WASM `http` import). HTTP apps are called by work; they do their own networking. Every call still passes the SSRF guard.",
+      "type": "array",
+      "maxItems": 10,
+      "items": { "type": "string", "pattern": "^https://[a-z0-9.-]+(:[0-9]+)?$" }
+    },
+    "contributes": {
+      "description": "Where the app plugs into work.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issuePanels": { "type": "array", "maxItems": 10, "items": { "$ref": "#/definitions/page" } },
+        "issueActions": { "type": "array", "maxItems": 10, "items": { "$ref": "#/definitions/action" } },
+        "projectPages": { "type": "array", "maxItems": 10, "items": { "$ref": "#/definitions/page" } },
+        "adminPages": { "type": "array", "maxItems": 5, "items": { "$ref": "#/definitions/page" } },
+        "userPages": { "description": "Pages in the top-level app switcher.", "type": "array", "maxItems": 3, "items": { "$ref": "#/definitions/page" } },
+        "automationActions": { "type": "array", "maxItems": 10, "items": { "$ref": "#/definitions/automationAction" } },
+        "endpoints": {
+          "description": "Addresses on work (`POST /api/v1/apps/<installation>/hooks/<name>`, no sign-in) that outside services call and work passes on to the app's server. Needs `runtime.type` `http` and the scope `network:inbound`.",
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "path"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" },
+              "path": { "description": "Where on the app's server (`baseUrl`) the call is forwarded to.", "type": "string", "pattern": "^/[A-Za-z0-9._~/-]*$", "maxLength": 500 }
+            }
+          }
+        },
+        "events": {
+          "description": "Domain events delivered to the app (HTTP: signed POST; WASM: function call).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["issue.created", "issue.updated", "issue.stage_changed", "comment.created", "app.installed", "app.uninstalled"] }
+        }
+      }
+    },
+    "settings": {
+      "description": "Settings the administrator fills in at install. A small, flat form description; `secret` values are stored encrypted and never shown again.",
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label", "type"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]{0,39}$" },
+          "label": { "$ref": "#/definitions/localizedText" },
+          "type": { "enum": ["string", "number", "boolean", "url", "select"] },
+          "required": { "type": "boolean" },
+          "secret": { "type": "boolean" },
+          "default": {},
+          "options": { "type": "array", "items": { "type": "string" }, "maxItems": 50 },
+          "help": { "$ref": "#/definitions/localizedText" }
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quotaKiB": { "description": "Key-value storage the app asks for. The instance may grant less.", "type": "integer", "minimum": 0, "maximum": 102400 }
+      }
+    },
+    "dataOnUninstall": { "description": "What the uninstall dialog preselects for the data the app keeps. `ask` makes the administrator choose. It only preselects: data is deleted only if the administrator chooses it.", "enum": ["ask", "delete", "keep"], "default": "ask" },
+    "i18n": {
+      "description": "Message files for the languages the app ships. Keys are language tags; values are package paths.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+      "additionalProperties": { "$ref": "#/definitions/packagePath" }
+    }
+  },
+  "definitions": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "text80": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "localizedText": {
+      "description": "A string, or an object of language tag to string with at least `en`.",
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 500 },
+        {
+          "type": "object",
+          "required": ["en"],
+          "propertyNames": { "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      ]
+    },
+    "packagePath": {
+      "description": "Relative path inside the package; no `..`, no leading slash.",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$",
+      "maxLength": 200
+    },
+    "scope": {
+      "description": "`read:` or `write:` plus a resource, or a named capability.",
+      "type": "string",
+      "enum": [
+        "read:project", "read:issue", "write:issue", "read:comment", "write:comment",
+        "read:user", "read:workspace", "read:wiki", "write:wiki", "read:asset", "write:asset",
+        "storage:own", "events:receive", "automation:action", "ui:contribute", "network:egress", "network:inbound", "identity:service"
+      ]
+    },
+    "httpRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseUrl"],
+      "properties": {
+        "baseUrl": {
+          "description": "Where work calls the app. `{{settings.key}}` takes it from a `url` setting, for apps the administrator hosts themselves.",
+          "type": "string",
+          "pattern": "^(https://|\\{\\{settings\\.[a-zA-Z0-9]+\\}\\})"
+        },
+        "lifecycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "installed": { "type": "string", "pattern": "^/" },
+            "uninstalled": { "type": "string", "pattern": "^/" },
+            "enabled": { "type": "string", "pattern": "^/" },
+            "disabled": { "type": "string", "pattern": "^/" }
+          }
+        },
+        "eventsPath": { "type": "string", "pattern": "^/", "default": "/events" },
+        "uiPathPrefix": { "description": "The only part of the app's server that pages can reach through the bridge's `app.call`.", "type": "string", "pattern": "^/", "default": "/ui" },
+        "healthPath": { "type": "string", "pattern": "^/", "default": "/health" }
+      }
+    },
+    "wasmRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module"],
+      "properties": {
+        "module": { "$ref": "#/definitions/packagePath" },
+        "abi": { "description": "Version of the host interface the module was built for.", "type": "integer", "const": 1 },
+        "lifecycle": {
+          "description": "What the module wants to be called for: when the administrator connects it (`installed`), switches it on or off, or removes it.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["installed", "enabled", "disabled", "uninstalled"] }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "memoryMiB": { "type": "integer", "minimum": 1, "maximum": 256, "default": 32 },
+            "timeoutMs": { "type": "integer", "minimum": 10, "maximum": 10000, "default": 1000 },
+            "fuel": { "type": "integer", "minimum": 1000, "maximum": 10000000000 }
+          }
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "entry"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" },
+        "title": { "$ref": "#/definitions/localizedText" },
+        "icon": { "$ref": "#/definitions/packagePath" },
+        "entry": { "description": "HTML file in the package, loaded into the sandboxed frame.", "$ref": "#/definitions/packagePath" },
+        "height": { "type": "integer", "minimum": 80, "maximum": 1200 },
+        "when": {
+          "description": "Show only for these issue types or project kinds. Empty: always.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "issueTypes": { "type": "array", "items": { "type": "string" }, "maxItems": 20 },
+            "projectKinds": { "type": "array", "items": { "enum": ["scrum", "kanban", "service-desk"] } }
+          }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" },
+        "title": { "$ref": "#/definitions/localizedText" },
+        "entry": { "description": "Page opened in a dialog; without it the action calls the app directly.", "$ref": "#/definitions/packagePath" }
+      }
+    },
+    "automationAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" },
+        "title": { "$ref": "#/definitions/localizedText" },
+        "inputs": { "type": "array", "maxItems": 10, "items": { "type": "object", "required": ["key", "label", "type"], "additionalProperties": false, "properties": { "key": { "type": "string" }, "label": { "$ref": "#/definitions/localizedText" }, "type": { "enum": ["string", "number", "boolean"] } } } }
+      }
+    }
+  }
+}

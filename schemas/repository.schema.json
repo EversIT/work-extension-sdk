@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://eversit.github.io/work-extension-sdk/schemas/repository.schema.json",
+  "title": "work extension repository index",
+  "description": "repository.json at the root of a repository. Schema version 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "maintainer", "keys", "extensions", "updated"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": {
+      "description": "Stable identifier of the repository, lower case.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,39}$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "maxLength": 500 },
+    "homepage": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "maintainer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "contact": { "description": "Where to report a security problem.", "type": "string", "maxLength": 200 }
+      }
+    },
+    "updated": { "description": "When the index was last generated.", "type": "string", "format": "date-time" },
+    "keys": {
+      "description": "Signing keys. Releases are signed by one of these. Keep a retired key listed for as long as old releases are in the index.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "alg", "publicKey", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+          "alg": { "const": "ed25519" },
+          "publicKey": { "description": "Raw 32-byte public key, base64.", "type": "string", "pattern": "^[A-Za-z0-9+/]{43}=$" },
+          "status": { "enum": ["active", "retired"] }
+        }
+      }
+    },
+    "extensions": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "summary", "releases"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*){2,}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "icon": { "description": "URL, absolute or relative to the repository.", "type": "string" },
+          "categories": { "type": "array", "maxItems": 5, "items": { "type": "string" } },
+          "details": { "description": "A longer description (at most 8000 characters), as `listing.details` of the manifest.", "oneOf": [{ "type": "string" }, { "type": "object", "additionalProperties": { "type": "string" } }] },
+          "screenshots": {
+            "description": "Pictures for the marketplace, up to 8. work fetches them itself and shows one only if it is the file with this hash and really a PNG, JPEG or WebP.",
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["url", "sha256", "alt"],
+              "properties": {
+                "url": { "description": "Absolute or relative to the repository. At most 2 MiB.", "type": "string" },
+                "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "alt": { "oneOf": [{ "type": "string" }, { "type": "object", "additionalProperties": { "type": "string" } }] }
+              }
+            }
+          },
+          "homepage": { "type": "string", "pattern": "^https://" },
+          "support": { "type": "string", "pattern": "^https://" },
+          "privacy": { "type": "string", "pattern": "^https://" },
+          "releases": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "url", "sha256", "size", "signature", "published"],
+              "properties": {
+                "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$" },
+                "channel": { "enum": ["stable", "beta"], "default": "stable" },
+                "url": { "description": "The .workext file, absolute or relative to the repository.", "type": "string" },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                "size": { "type": "integer", "minimum": 1, "maximum": 52428800 },
+                "signature": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["keyId", "value"],
+                  "properties": {
+                    "keyId": { "type": "string" },
+                    "value": { "description": "Ed25519 signature, base64; see docs/signing.md.", "type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$" }
+                  }
+                },
+                "published": { "type": "string", "format": "date-time" },
+                "compatibility": { "description": "Copy of the manifest's range so clients can filter without downloading.", "type": "string" },
+                "scopes": { "description": "Copy of the manifest's scope names, for listing only. Never trusted: the installer reads the package.", "type": "array", "items": { "type": "string" } },
+                "yanked": { "description": "Do not offer for new installs. Installed copies keep working.", "type": "boolean" },
+                "changelog": { "type": "string", "maxLength": 2000 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "revoked": {
+      "description": "Packages that must stop running. Matched by the package hash, so a re-uploaded copy under another version is caught too.",
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "reason", "since"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "id": { "type": "string" },
+          "version": { "type": "string" },
+          "reason": { "type": "string", "maxLength": 300 },
+          "since": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}
