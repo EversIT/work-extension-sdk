@@ -9,7 +9,7 @@
 
 ## Installing an app
 
-1. Pick a release the instance is compatible with (channel `stable` unless the administrator allows beta).
+1. Pick a release the instance is compatible with (only stable releases are offered; a pre-release version is not shown).
 2. Download (https, public addresses, at most three redirects, each hop checked again; 50 MiB and about 25 seconds at most). Check size, then `sha256` against the index.
 3. Check the **signature** with a pinned key of that repository, over the statement in `signing.md`.
 4. Check the hash is not in the `revoked` list of **the repository it comes from**.

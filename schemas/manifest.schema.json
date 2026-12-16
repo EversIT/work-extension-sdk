@@ -150,7 +150,7 @@
         "userPages": { "description": "Pages in the top-level app switcher.", "type": "array", "maxItems": 3, "items": { "$ref": "#/definitions/page" } },
         "automationActions": { "type": "array", "maxItems": 10, "items": { "$ref": "#/definitions/automationAction" } },
         "endpoints": {
-          "description": "Addresses on work (`POST /api/v1/apps/<installation>/hooks/<name>`, no sign-in) that outside services call and work passes on to the app's server. Needs `runtime.type` `http` and the scope `network:inbound`.",
+          "description": "Addresses on work (`POST /api/v1/apps/<installation>/hooks/<name>`, no sign-in) that outside services call and work passes on to the app's server. Needs `runtime.type` `http` or `wasm` (not `ui`) and the scope `network:inbound`.",
           "type": "array",
           "maxItems": 10,
           "items": {
@@ -281,9 +281,9 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "memoryMiB": { "type": "integer", "minimum": 1, "maximum": 256, "default": 32 },
-            "timeoutMs": { "type": "integer", "minimum": 10, "maximum": 10000, "default": 1000 },
-            "fuel": { "type": "integer", "minimum": 1000, "maximum": 10000000000 }
+            "memoryMib": { "description": "Memory in MiB. Default 32. An instance runs a module with at most 64.", "type": "integer", "minimum": 1, "maximum": 256, "default": 32 },
+            "timeoutMs": { "description": "Time for one call in milliseconds. Default 2000. An instance allows at most 5000.", "type": "integer", "minimum": 10, "maximum": 10000, "default": 2000 },
+            "fuel": { "description": "Instructions for one call. Default 1000000000. An instance allows at most 2000000000.", "type": "integer", "minimum": 1000, "maximum": 10000000000 }
           }
         }
       }
