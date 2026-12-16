@@ -22,7 +22,7 @@ version. The signature goes into the release entry of `repository.json`.
   environment secret). **Never commit it.** The example repository ignores `*.pem` and reads the key from the
   environment variable `WORK_EXT_SIGNING_KEY`.
 - The public half goes into `keys` in `repository.json`.
-- The official repository's public key ships inside work. A community repository's key is pinned by the instance
+- work has no official repository yet, so no key ships inside it. The key of a repository is pinned by the instance
   when an administrator adds it: the instance shows the key's fingerprint (SHA-256 of the 32 raw bytes, hex,
   grouped in fours) so it can be compared with the one the maintainer publishes elsewhere.
 

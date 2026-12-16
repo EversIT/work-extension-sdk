@@ -2,7 +2,7 @@
 
 The contract between **work** (the instance), **repositories** (where apps are listed) and **apps** (the
 extensions themselves). Status: draft, schema version 1. work implements the installer side (repositories, signatures, packages, install
-consent); the bridge host and the runtimes are not built yet.
+consent), the bridge host and the `http` and `wasm` runtimes.
 
 | Document                                   | What it answers                                              |
 | ------------------------------------------ | ------------------------------------------------------------ |
@@ -16,7 +16,7 @@ consent); the bridge host and the runtimes are not built yet.
 | `schemas/manifest.schema.json`             | JSON Schema of the manifest                                  |
 | `schemas/repository.schema.json`           | JSON Schema of the repository index                          |
 
-The schemas are the source of truth; the documents explain them. work, the official marketplace and every
+The schemas are the source of truth; the documents explain them. work and every
 community repository validate against the same files.
 
 A working repository to copy: **work-marketplace-example**.

@@ -10,16 +10,17 @@
 
 | Source              | How it gets there                               | Shown as                              |
 | ------------------- | ----------------------------------------------- | ------------------------------------- |
-| Official repository | Built into work, can be switched off            | "Official"                            |
 | Community repository| An administrator adds its URL                   | "Community, not reviewed by EversIT"  |
-| A file              | An administrator uploads a `.workext`           | "Local file"                          |
 
 Anybody can run a community repository by following **work-marketplace-example**. Nobody has to ask.
+
+An official repository that ships with work, and installing from a single `.workext` file, do not exist yet.
+Every app comes from a repository an administrator added.
 
 ## What keeps this safe
 
 A community app is **not reviewed**, so the instance, not the source, enforces the limits. The same rules hold for
-every source, the official one included:
+every source:
 
 1. An app can do only what its **scopes** allow, and an administrator approves them in plain words before install
    and again whenever an update asks for more.
@@ -27,7 +28,7 @@ every source, the official one included:
    checks the scopes. Server code runs elsewhere (HTTP apps) or in a **WASM sandbox** with CPU, memory and time
    limits (WASM apps).
 3. Every package is **signed**, and the signature is checked against a key the administrator confirmed when adding
-   the repository (the official repository's key is meant to ship with work; it does not yet, because that repository does not exist yet).
+   the repository.
 4. A repository can **revoke** a package by hash; an instance stops a revoked app that came from that repository the next time it reads the index. A repository cannot revoke what was installed from another source. (A shared blocklist from the official repository that also covers community packages is planned, not built.)
 5. Updates of community apps are never installed without confirmation.
 
