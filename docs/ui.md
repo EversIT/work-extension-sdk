@@ -4,9 +4,15 @@ Pages that look like part of work. The kit is the component styling work itself 
 ([HeroUI](https://heroui.com) with work's theme) plus small functions that build the elements. No framework and no
 build step.
 
+<script setup>
+import { withBase } from 'vitepress';
+</script>
+
+<iframe class="demo-frame" :src="withBase('/demo.html')" title="Components of the UI kit"></iframe>
+
 ## Use it
 
-Copy three files into your package (a package must carry its own code):
+Copy these files into your package (a package must carry its own code):
 
 ```
 ui/bridge.js      from bridge/bridge.js
