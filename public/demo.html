@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>UI kit demo</title>
+    <link rel="stylesheet" href="ui/work-ui.css" />
+  </head>
+  <body>
+    <script type="module">
+      import * as ui from './ui/work-ui.js';
+
+      // Follows the light/dark switch of the documentation around it.
+      const host = window.parent.document.documentElement;
+      const theme = () => ui.applyTheme({ mode: host.classList.contains('dark') ? 'dark' : 'light', accent: '#0c66e4' });
+      theme();
+      new MutationObserver(theme).observe(host, { attributes: true, attributeFilter: ['class'] });
+
+      document.body.append(
+        ui.grid(
+          ui.card({
+            title: 'Form',
+            content: ui.stack(
+              ui.textField({ label: 'Name', placeholder: 'Ada Lovelace' }),
+              ui.select({ label: 'Priority', options: ['Low', 'Medium', 'High'], value: 'Medium' }),
+              ui.checkbox({ label: 'Send me a copy', checked: true }),
+              ui.switchToggle({ label: 'Notifications' }),
+            ),
+            footer: ui.row(ui.button({ label: 'Save' }), ui.button({ label: 'Cancel', variant: 'tertiary' })),
+          }),
+          ui.card({
+            title: 'Status',
+            content: ui.stack(
+              ui.row(...['accent', 'success', 'warning', 'danger'].map((color) => ui.chip({ label: color, color }))),
+              ui.alert({ status: 'accent', title: 'Good to know', description: 'The page follows light and dark mode.' }),
+              ui.table({
+                label: 'Example issues',
+                columns: ['Key', 'Status'],
+                rows: [['WORK-1', ui.chip({ label: 'Done', color: 'success' })], ['WORK-2', ui.chip({ label: 'In progress', color: 'accent' })]],
+              }),
+            ),
+          }),
+        ),
+      );
+    </script>
+  </body>
+</html>

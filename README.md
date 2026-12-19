@@ -1,5 +1,7 @@
 # work extension SDK
 
+Documentation: <https://eversit.github.io/work-extension-sdk/>
+
 The contract between **work** (the instance), **repositories** (where apps are listed) and **apps** (the
 extensions themselves). Status: draft, schema version 1. work implements the installer side (repositories, signatures, packages, install
 consent), the bridge host and the `http` and `wasm` runtimes.
