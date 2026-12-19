@@ -19,7 +19,7 @@ const theme = themeRules(readFileSync(join(work, 'apps', 'frontend', 'src', 'app
 const kit = readFileSync(join(root, 'ui', 'src', 'kit.css'), 'utf8');
 
 const header = `/* work UI kit. Built by scripts/build-ui.mjs, do not edit.
- * Contains @heroui/styles ${version} (Apache-2.0) and Tailwind CSS (MIT), see ui/NOTICE.md, and work's theme. */\n`;
+ * Contains @heroui/styles ${version} (Apache-2.0) and Tailwind CSS (MIT), see LICENSE-heroui.txt and LICENSE-tailwindcss.txt next to this file, and work's theme. */\n`;
 const css = [header, styles.trim(), '\n/* work theme */', theme, '\n/* kit */', kit].join('\n');
 writeFileSync(join(root, 'ui', 'work-ui.css'), css.replace(/\r\n/g, '\n'));
 console.log(`ui/work-ui.css written (${Math.round(css.length / 1024)} KiB, HeroUI ${version})`);

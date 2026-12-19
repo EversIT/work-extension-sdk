@@ -12,6 +12,7 @@ Copy three files into your package (a package must carry its own code):
 ui/bridge.js      from bridge/bridge.js
 ui/work-ui.js     from ui/work-ui.js
 ui/work-ui.css    from ui/work-ui.css
+ui/LICENSE-*.txt  from ui/ (the licences of what the stylesheet contains)
 ```
 
 ```html
