@@ -13,6 +13,7 @@ consent), the bridge host and the `http` and `wasm` runtimes.
 | [docs/bridge.md](docs/bridge.md)           | How a page talks to work (protocol 1), with `bridge/bridge.js` |
 | [docs/signing.md](docs/signing.md)         | Keys, signatures, rotation, revocation                       |
 | [docs/install-flow.md](docs/install-flow.md) | What an instance checks before and after installing         |
+| [docs/ui.md](docs/ui.md)                   | The UI kit: pages that look like work, `ui/work-ui.css`/`.js` |
 | `schemas/manifest.schema.json`             | JSON Schema of the manifest                                  |
 | `schemas/repository.schema.json`           | JSON Schema of the repository index                          |
 
